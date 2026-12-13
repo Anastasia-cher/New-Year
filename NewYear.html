@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <title>My First Page</title>
+  <title>Happy New Year</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Sofia|Great+Vibes">
   <style>
     body {
@@ -11,6 +11,100 @@
       height: 100vh;
       overflow: hidden;
       background-color: #F5ECEA;
+      position: relative;
+    }
+
+    .snow-overlay {
+      position: fixed;
+      inset: 0;
+      background-image: url("images/a.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      mix-blend-mode: screen;
+      filter: brightness(1.6) contrast(1.5) blur(0 px);
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .snow-dust {
+      position: fixed;
+      bottom: -8%;
+      width: 60vw;
+      height: 45vh;
+      background-image: url("images/b.png");
+      background-size: cover;
+      background-repeat: no-repeat;
+      mix-blend-mode: screen;
+      filter: blur(20px) brightness(1.5);
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .snow-dust-left {
+      left: -8%;
+      background-position: left bottom;
+    }
+
+    .snow-dust-right {
+      right: -8%;
+      background-position: right bottom;
+      transform: scaleX(-1);
+    }
+
+    .fairy-sprite {
+      position: fixed;
+      width: clamp(110px, 12.5vw, 175px);
+      aspect-ratio: 1 / 1.15;
+      background-image: url("images/c.png");
+      background-size: 300% 200%;
+      background-repeat: no-repeat;
+      mix-blend-mode: screen;
+      filter: invert(1)
+              sepia(1)
+              saturate(4.2)
+              hue-rotate(8deg)
+              brightness(0.86)
+              drop-shadow(0 0 8px rgba(235, 185, 70, 0.85))
+              drop-shadow(0 0 18px rgba(245, 200, 90, 0.55));
+      pointer-events: none;
+      z-index: 7;
+      animation: fairyFloat 5.2s ease-in-out infinite;
+    }
+
+    .fairy-top-left {
+      top: 17%;
+      left: 29%;
+      background-position: 100% 100%;
+      transform: rotate(36deg);
+      animation-delay: 0s;
+    }
+
+    .fairy-top-right {
+      top: 20%;
+      right: 29%;
+      background-position: 100% 0%;
+      transform: rotate(12deg);
+      animation-delay: -1.6s;
+    }
+
+    .fairy-bottom-left {
+      bottom: 16%;
+      left: 28%;
+      background-position: 50% 100%;
+      transform: rotate(-8deg);
+      animation-delay: -3.1s;
+    }
+
+    @keyframes fairyFloat {
+      0%, 100% {
+        margin-top: 0px;
+      }
+      50% {
+        margin-top: -10px;
+      }
     }
 
     #hello_image {
@@ -20,6 +114,7 @@
       transform: translate(-50%, -50%);
       filter: drop-shadow(5px 5px 8px rgba(139, 30, 36, 0.15));
       cursor: pointer;
+      z-index: 5;
     }
 
     .rotate {
@@ -63,7 +158,7 @@
       user-select: none;
     }
 
-   #demo {
+    #demo {
       position: absolute;
       top: 10%;
       left: 50%;
@@ -88,25 +183,31 @@
   </style>
 </head>
 <body>
-<p id="demo">Happy New Year!</p>
+  <div class="snow-overlay" aria-hidden="true"></div>
+  <div class="snow-dust snow-dust-left" aria-hidden="true"></div>
+  <div class="snow-dust snow-dust-right" aria-hidden="true"></div>
+
+  <p id="demo">Happy New Year!</p>
 
   <div id="hello_image">
     <img src="images/ny.jpg" class="rotate" alt="Christmas Wreath">
   </div>
 
-  <div class="centered">
-    <h1 onclick="playAudio('Snowman - Sia.m4a')">Hello,<br>World!</h1>
-  </div>
+  <div class="fairy-sprite fairy-top-left" aria-hidden="true"></div>
+  <div class="fairy-sprite fairy-top-right" aria-hidden="true"></div>
+  <div class="fairy-sprite fairy-bottom-left" aria-hidden="true"></div>
 
-  <p id="demo"></p>
+  <div class="centered">
+    <h1 onclick="playAudio('Чайковский – Танец Феи Драже.m4a')">Hello,<br>World!</h1>
+  </div>
 
   <script>
     let flag = false;
     let audio = null;
     let rafId = null;
 
-    const fadeTime = 0.8; // длительность fade in и fade out в секундах
-    const maxVolume = 1.0; // целевая громкость (от 0.0 до 1.0)
+    const fadeTime = 0.8;
+    const maxVolume = 1.0;
 
     function updateFade() {
       if (!audio || audio.paused) return;
@@ -117,12 +218,14 @@
       let vol = maxVolume;
 
       if (t < fadeTime) {
-        vol = (t^2 / fadeTime) * maxVolume;
+        const p = Math.max(0, Math.min(1, t / fadeTime));
+        vol = (p ** 2) * maxVolume;
       }
 
       const timeLeft = d - t;
       if (timeLeft < fadeTime && timeLeft > 0) {
-        vol = Math.min(vol, (timeLeft / fadeTime) * maxVolume);
+        const outP = Math.max(0, Math.min(1, timeLeft / fadeTime));
+        vol = Math.min(vol, (outP ** 2) * maxVolume);
       }
 
       if (t >= d - 0.03) {
@@ -139,7 +242,7 @@
       if (!flag) {
         audio = new Audio(url);
         audio.volume = 0;
-        audio.loop = false; // перезапускаем сами через currentTime = 0 для контроля громкости
+        audio.loop = false;
 
         audio.addEventListener("play", () => {
           cancelAnimationFrame(rafId);
@@ -158,6 +261,5 @@
       document.getElementById("demo").classList.add("show");
     });
   </script>
-
 </body>
 </html>
